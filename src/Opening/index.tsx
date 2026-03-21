@@ -42,11 +42,26 @@ export const Opening: React.FC = () => {
   );
 
   return (
-    <AbsoluteFill style={{ backgroundColor: "#000000" }}>
+    <AbsoluteFill
+      style={{
+        backgroundColor: "#000000",
+        opacity: interpolate(frame, [FADEOUT_START, FADEOUT_END], [1, 0], {
+          extrapolateLeft: "clamp",
+          extrapolateRight: "clamp",
+        }),
+      }}
+    >
       {/* Phase 1: フィルムカウントダウン */}
       <Sequence from={0} durationInFrames={COUNTDOWN_DURATION} premountFor={0}>
         <FilmCountdown />
       </Sequence>
+
+      {/* カウントダウンビープ音（各秒の先頭）*/}
+      {[0, 30, 60, 90, 120].map((startFrame) => (
+        <Sequence key={startFrame} from={startFrame} durationInFrames={30}>
+          <Audio src={staticFile("movie/countdown-beep.mp3")} volume={0.6} />
+        </Sequence>
+      ))}
 
       {/* 音源: 5.18秒目（= frame 155）から再生 */}
       <Sequence from={155}>
@@ -71,18 +86,6 @@ export const Opening: React.FC = () => {
           <NetflixIntro />
         </AbsoluteFill>
       </Sequence>
-
-      {/* 黒フェードアウト（9.11秒〜10.11秒で全カット）*/}
-      <AbsoluteFill
-        style={{
-          backgroundColor: "#000000",
-          opacity: interpolate(frame, [FADEOUT_START, FADEOUT_END], [0, 1], {
-            extrapolateLeft: "clamp",
-            extrapolateRight: "clamp",
-          }),
-          pointerEvents: "none",
-        }}
-      />
 
       {/* 白フラッシュ（カウントダウン → イントロ）*/}
       <AbsoluteFill
